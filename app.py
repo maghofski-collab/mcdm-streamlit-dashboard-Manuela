@@ -117,12 +117,20 @@ if st.button("Run MCDM Analysis"):
         # Plotting the bar chart
         st.subheader("Bar Ranking Plot")
         fig, ax = plt.subplots(figsize=(7, 7), dpi=150, tight_layout=True)
-        x = range(len(selected_method_names))
-        for i, (rank_row, label) in enumerate(zip(ranks, selected_method_names)):
-            ax.bar([pos + i * 0.2 for pos in x], rank_row, width=0.2, label=label)
-        ax.set_xticks([pos + len(selected_method_names) * 0.1 for pos in x])
-        ax.set_xticklabels(range(1, len(x) + 1))
-        ax.set_xlabel("Criteria")
+
+        ranks_array = np.array(ranks)  # shape: (n_methods, n_alternatives)
+        n_methods = len(selected_method_names)
+        n_alts = len(alts_names)
+        x = np.arange(n_alts)
+        width = 0.8 / n_methods
+
+        for i, (rank_row, label) in enumerate(zip(ranks_array, selected_method_names)):
+            ax.bar(x + i * width, rank_row, width=width, label=label)
+
+        ax.set_xticks(x + width * (n_methods - 1) / 2)
+        ax.set_xticklabels(alts_names)
+        ax.set_xlabel("Alternative")
         ax.set_ylabel("Rank")
+        ax.set_yticks(range(1, n_alts + 1))
         ax.legend(ncol=2)
         st.pyplot(fig)
